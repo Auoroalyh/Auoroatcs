@@ -1,0 +1,48 @@
+name: Generate Gradle Wrapper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Gradle Wrapper
+        run: |
+          mkdir -p /tmp/wrapper-project
+          cd /tmp/wrapper-project
+          gradle wrapper --gradle-version 8.9 --distribution-type bin
+
+      - name: Copy Wrapper files
+        run: |
+          cp /tmp/wrapper-project/gradlew .
+          cp /tmp/wrapper-project/gradlew.bat .
+          mkdir -p gradle/wrapper
+          cp /tmp/wrapper-project/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/
+          cp /tmp/wrapper-project/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/
+
+      - name: Commit Wrapper files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
+          git commit -m "Add Gradle Wrapper files"
+          git push
